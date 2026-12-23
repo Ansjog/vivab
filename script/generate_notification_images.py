@@ -8,8 +8,12 @@ import subprocess
 import tempfile
 
 IMAGES = Path(__file__).parent.parent / "custom_components/vivab/frontend/images"
-WIDTH, HEIGHT = 1000, 500
-SIZE = 400
+# Phones show a small square, so the containers fill a square picture.
+SIZE = 800
+# Where the containers are in their drawings, which are 128 wide and high.
+CENTER_X, CENTER_Y = 64, 67
+# How far apart two containers stand. Less than their width, so they overlap.
+STEP = 56
 
 PICTURES = {
     "notis-mat-rest": ["bin-green", "bin-brown"],
@@ -23,8 +27,9 @@ PICTURES = {
 
 
 def scene(names: list[str]) -> str:
-    """Return the drawings side by side on a plain background."""
-    left = (WIDTH - SIZE * len(names)) / 2
+    """Return the drawings close together on a plain background."""
+    step = STEP if len(names) > 1 else 0
+    side = 112 + step * 0.52
     parts = []
     for index, name in enumerate(names):
         drawing = (IMAGES / f"{name}.svg").read_text(encoding="utf-8")
@@ -35,13 +40,15 @@ def scene(names: list[str]) -> str:
             .replace("url(#", f"url(#p{index}-")
             .replace('href="#', f'href="#p{index}-')
         )
-        parts.append(
-            f'<svg x="{left + index * SIZE}" y="{(HEIGHT - SIZE) / 2}" width="{SIZE}"'
-            f' height="{SIZE}" viewBox="0 0 128 128">{inner}</svg>'
-        )
+        # The first container stands to the left, and a little behind.
+        x = (index - (len(names) - 1) / 2) * step
+        y = (index - (len(names) - 1) / 2) * step * 0.35
+        parts.append(f'<g transform="translate({x} {y})">{inner}</g>')
+    box = f"{CENTER_X - side / 2} {CENTER_Y - side / 2} {side} {side}"
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}">'
-        f'<rect width="100%" height="100%" fill="#e6f1e8"/>{"".join(parts)}</svg>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}"'
+        f' viewBox="{box}"><rect x="-200" y="-200" width="600" height="600"'
+        f' fill="#e6f1e8"/>{"".join(parts)}</svg>'
     )
 
 
