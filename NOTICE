@@ -1,0 +1,9 @@
+Vivab for Home Assistant
+
+Based on "SRV återvinning for Home Assistant" by Matthew Falco (@mattsfalco),
+https://github.com/mattsfalco/srv-atervinning, Apache License 2.0.
+
+Changed for Vivab in December 2026: new client and parser for the customer
+portal of Vivab, new address search, support for Närsortering, and changed
+texts, names, documentation and tests. The dashboard cards and the drawings of
+the containers come from the original.

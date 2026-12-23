@@ -1,0 +1,217 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Find your address",
+        "description": "Type the address that Vivab collects from. Both Varberg and Falkenberg are searched, and you see what Vivab empties there before the address is added.",
+        "data": {
+          "query": "Address"
+        },
+        "data_description": {
+          "query": "Street and number, like Storgatan 1. Add a comma and the town if more than one town has the street, like Storgatan 1, Varberg."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "Type the new address. You see what Vivab empties there before the address is changed. The calendar and the sensors of the address keep their entity IDs.",
+        "data": {
+          "query": "Address"
+        },
+        "data_description": {
+          "query": "Street and number, like Storgatan 1. Add a comma and the town if more than one town has the street, like Storgatan 1, Varberg."
+        }
+      },
+      "address": {
+        "title": "Pick your address",
+        "description": "Vivab has {count} addresses like {query}. When two look the same, the number of the building is in brackets.",
+        "data": {
+          "selection": "Address"
+        }
+      },
+      "confirm": {
+        "title": "Is this your address?",
+        "description": "You searched for {query}. Vivab empties these at **{address}**:\n\n{containers}",
+        "menu_options": {
+          "use_address": "Yes, use this address",
+          "search_again": "No, search again"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach vivab.se. Try again in a while.",
+      "not_found": "Vivab knows no such address. Check the spelling, or type only the street.",
+      "no_containers": "Vivab has nothing scheduled at this address.",
+      "unknown": "Unexpected error",
+      "too_many": "The search found too many addresses. Type the house number too."
+    },
+    "abort": {
+      "already_configured": "This address is already set up",
+      "reconfigure_successful": "The address was changed"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vivab options",
+        "data": {
+          "advance_days": "Days before a pickup to be reminded",
+          "pictures": "Show pictures of the containers"
+        },
+        "data_description": {
+          "advance_days": "The Pickup soon sensor turns on this many days before a pickup, and the reminder on the card starts then too. 0 is on the day itself.",
+          "pictures": "The sensors of the containers show a drawing of the bin, tank, or sack instead of an icon."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "pickup_today": {
+        "name": "Pickup today"
+      },
+      "pickup_tomorrow": {
+        "name": "Pickup tomorrow"
+      },
+      "pickup_soon": {
+        "name": "Pickup soon"
+      }
+    },
+    "calendar": {
+      "pickups": {
+        "name": "Pickups"
+      }
+    },
+    "event": {
+      "schedule_changes": {
+        "name": "Schedule changes",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "container_added": "Container added",
+              "container_removed": "Container removed",
+              "schedule_changed": "Schedule changed"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "next_pickup": {
+        "name": "Next pickup"
+      },
+      "food_waste": {
+        "name": "Food waste"
+      },
+      "food_waste_container": {
+        "name": "Food waste ({container})"
+      },
+      "residual_waste": {
+        "name": "Residual waste"
+      },
+      "residual_waste_container": {
+        "name": "Residual waste ({container})"
+      },
+      "food_and_residual_waste": {
+        "name": "Food and residual waste"
+      },
+      "food_and_residual_waste_container": {
+        "name": "Food and residual waste ({container})"
+      },
+      "paper_and_plastic_packaging": {
+        "name": "Paper and plastic packaging"
+      },
+      "paper_and_plastic_packaging_container": {
+        "name": "Paper and plastic packaging ({container})"
+      },
+      "glass_and_metal_packaging": {
+        "name": "Glass and metal packaging"
+      },
+      "glass_and_metal_packaging_container": {
+        "name": "Glass and metal packaging ({container})"
+      },
+      "glass_packaging": {
+        "name": "Glass packaging"
+      },
+      "glass_packaging_container": {
+        "name": "Glass packaging ({container})"
+      },
+      "metal_packaging": {
+        "name": "Metal packaging"
+      },
+      "metal_packaging_container": {
+        "name": "Metal packaging ({container})"
+      },
+      "garden_waste": {
+        "name": "Garden waste"
+      },
+      "garden_waste_container": {
+        "name": "Garden waste ({container})"
+      },
+      "four_compartment_bin_1": {
+        "name": "Four-compartment bin 1"
+      },
+      "four_compartment_bin_1_container": {
+        "name": "Four-compartment bin 1 ({container})"
+      },
+      "four_compartment_bin_2": {
+        "name": "Four-compartment bin 2"
+      },
+      "four_compartment_bin_2_container": {
+        "name": "Four-compartment bin 2 ({container})"
+      },
+      "sludge": {
+        "name": "Sludge emptying"
+      },
+      "sludge_container": {
+        "name": "Sludge emptying ({container})"
+      },
+      "grease": {
+        "name": "Grease trap"
+      },
+      "grease_container": {
+        "name": "Grease trap ({container})"
+      },
+      "latrine": {
+        "name": "Latrine"
+      },
+      "latrine_container": {
+        "name": "Latrine ({container})"
+      },
+      "other": {
+        "name": "{content}"
+      },
+      "other_container": {
+        "name": "{content} ({container})"
+      }
+    }
+  },
+  "selector": {
+    "selection": {
+      "options": {
+        "search_again": "None of these, search again"
+      }
+    },
+    "event_kind": {
+      "options": {
+        "extra": "extra emptying",
+        "delivery": "new bin delivered",
+        "takeback": "old bin collected",
+        "other": "other job"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Could not read the schedule from vivab.se: {error}"
+    },
+    "no_containers": {
+      "message": "Vivab has nothing scheduled at {address}"
+    }
+  },
+  "issues": {
+    "no_containers": {
+      "title": "Vivab has nothing scheduled at {address}",
+      "description": "Vivab no longer shows any bins or tanks at {address}. If you have moved, change the address under **Settings** > **Devices & services** > **Vivab**. If you still have a subscription, contact the customer service of Vivab."
+    }
+  }
+}

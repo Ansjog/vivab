@@ -1,0 +1,26 @@
+{
+  "domain": "vivab",
+  "name": "Vivab",
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@Ansjog"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/Ansjog/vivab",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Ansjog/vivab/issues",
+  "requirements": [
+    "pypdf>=5.1.0"
+  ],
+  "version": "1.0.0"
+}
