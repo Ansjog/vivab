@@ -23,3 +23,7 @@ helst. Så här såg det ut i december 2026.
 - PDF:en läses högst en gång per dag, eller när nästa hämtning har ändrats. Datum
   därifrån används bara när de stämmer med `NextWastePickup`. Annars visas bara
   nästa hämtning.
+- PDF:en har alla tjänster efter varandra på samma sida: namn, `Tjänst: <ID>` och
+  datum som `lör 26 dec 2026`. Den kan ha tjänster som ännu inte finns i
+  `GetWastePickupSchedule`, till exempel kommande fyrfackskärl. De visas först när
+  de finns där.

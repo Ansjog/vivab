@@ -72,8 +72,9 @@ actions:
 ## Bra att veta
 
 - Schemat läses var sjätte timme.
-- Kommande datum läses ur Vivabs PDF. Går den inte att läsa visas bara nästa
-  hämtning per kärl.
+- Vivab publicerar datum till årsskiftet. Datum därefter räknas ut ur schemat,
+  till exempel "Fredag jämn vecka", tolv veckor framåt. De är märkta som
+  preliminära tills Vivab har publicerat dem, eftersom helger kan flytta dem.
 - När du får kärlen för närsortering försvinner de gamla kärlens sensorer och de
   nya får egna. Automationer som använder "Hämtning imorgon" påverkas inte.
 - Adressen skickas bara till Vivabs kundportal.

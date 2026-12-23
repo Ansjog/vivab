@@ -23,7 +23,7 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .models import Address, Container
-from .parser import keep_todays_pickups, merge_schedule
+from .parser import add_preliminary, keep_todays_pickups, merge_schedule
 
 type VivabConfigEntry = ConfigEntry[VivabCoordinator]
 
@@ -52,6 +52,15 @@ def address_from_entry(entry: ConfigEntry) -> Address:
     )
 
 
+def _published(container: Container, today: date) -> set[date]:
+    """Return the coming dates from Vivab, without the preliminary ones."""
+    return {
+        pickup.start
+        for pickup in container.upcoming_emptyings(today)
+        if not pickup.preliminary
+    }
+
+
 def schedule_changes(
     old: dict[str, Container], new: dict[str, Container], today: date
 ) -> list[ScheduleChange]:
@@ -65,8 +74,8 @@ def schedule_changes(
         if (before := old.get(container_id)) is None:
             changes.append(ScheduleChange("container_added", container))
             continue
-        known = {pickup.start for pickup in before.upcoming_emptyings(today)}
-        current = {pickup.start for pickup in container.upcoming_emptyings(today)}
+        known = _published(before, today)
+        current = _published(container, today)
         horizon = max(known, default=None)
         added = tuple(
             sorted(
@@ -160,6 +169,7 @@ class VivabCoordinator(DataUpdateCoordinator[dict[str, Container]]):
                 self._full_schedule = schedule
                 self._full_schedule_key = key
         containers = merge_schedule(containers, self._full_schedule, today)
+        containers = add_preliminary(containers, today)
         data = {container.id: container for container in containers}
         if self.data:
             data = keep_todays_pickups(self.data, data, today)

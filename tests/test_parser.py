@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 from vivab.models import Waste, classify_waste
 from vivab.parser import (
+    add_preliminary,
     keep_todays_pickups,
     merge_schedule,
     normalize_query,
@@ -187,3 +188,46 @@ def test_todays_pickup_stays():
     new = {"1001": parse(service(NextWastePickup="2027-01-07"))[0]}
     kept = keep_todays_pickups(old, new, TODAY)["1001"]
     assert [p.start for p in kept.pickups] == [TODAY, date(2027, 1, 7)]
+
+
+def test_pdf_with_services_on_one_page():
+    """The PDF of Vivab has all services on the same page."""
+    text = (
+        "Hämtschema - ordinarie hämtningsdag.\nFyrfack 1\nTjänst:  2001\n"
+        "lör 26 dec 2026\nFyrfack 2\nTjänst:  2002\nlör 26 dec 2026\n"
+        "Hushåll\nTjänst:\n1001\nlör 26 dec 2026\nfre 15 jan 2027"
+    )
+    assert parse_pdf_text([text]) == {
+        "2001": [date(2026, 12, 26)],
+        "2002": [date(2026, 12, 26)],
+        "1001": [date(2026, 12, 26), date(2027, 1, 15)],
+    }
+
+
+def test_preliminary_dates():
+    """Week 53 is skipped, so the next even week is three weeks later."""
+    containers = parse(
+        service(NextWastePickup="2026-12-26", WastePickupFrequency="Fredag jämn vecka ")
+    )
+    (item,) = add_preliminary(containers, TODAY)
+    assert [(p.start, p.preliminary) for p in item.pickups][:4] == [
+        (date(2026, 12, 26), False),
+        (date(2027, 1, 15), True),
+        (date(2027, 1, 29), True),
+        (date(2027, 2, 12), True),
+    ]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"WastePickupsPerYear": 13},
+        {"WastePickupFrequency": "Fredag var fjärde vecka"},
+        {"NextWastePickup": ""},
+        {"NextWastePickup": "v40 Okt 2027", "WastePickupFrequency": "Vecka 40"},
+    ],
+)
+def test_no_preliminary_dates(changes):
+    """Nothing is worked out when the schedule is not plain."""
+    containers = parse(service(**changes))
+    assert add_preliminary(containers, TODAY) == containers

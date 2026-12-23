@@ -80,6 +80,8 @@ class Pickup:
     kind: EventKind = EventKind.EMPTYING
     extra: bool = False
     weeks: str | None = None
+    # Worked out from the frequency, not published by Vivab yet.
+    preliminary: bool = False
 
     @property
     def last_day(self) -> date:

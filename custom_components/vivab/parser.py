@@ -33,13 +33,22 @@ HOLIDAY_SHIFT = timedelta(days=2)
 _BUILDING = re.compile(
     r"^(?P<street>.+?)(?:,\s*(?P<city>[^,()]+?))?\s*\((?P<id>[^()]+)\)\s*$"
 )
-_SERVICE_ID = re.compile(r"Tj[äa]nst:\s*(\d+)")
-# The weekday is required, so the day the PDF was made is not read as a pickup.
-_PDF_DATE = re.compile(
-    rf"\b(?:mån|tis|ons|tor|fre|lör|sön)[a-zåäö]*\.?\s+"
-    rf"(\d{{1,2}})\s+({_MONTH})[a-z]*\.?\s+(\d{{4}})",
+# A service, or a date. The weekday is required, so the day the PDF was made is
+# not read as a pickup.
+_PDF_PART = re.compile(
+    r"Tj[äa]nst:\s*(?P<service>\d+)"
+    r"|\b(?:mån|tis|ons|tor|fre|lör|sön)[a-zåäö]*\.?\s+"
+    rf"(?P<day>\d{{1,2}})\s+(?P<month>{_MONTH})[a-z]*\.?\s+(?P<year>\d{{4}})",
     re.IGNORECASE,
 )
+
+WEEKDAYS = ["måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"]
+_FREQUENCY = re.compile(
+    rf"(?P<weekday>{'|'.join(WEEKDAYS)}) (?P<weeks>varje|jämn|udda) vecka",
+    re.IGNORECASE,
+)
+# How far ahead the dates that Vivab has not published yet are worked out.
+PROJECTION = timedelta(weeks=12)
 
 
 def normalize_query(query: str) -> tuple[str, str]:
@@ -219,23 +228,21 @@ def parse_schedule(body: Any, today: date) -> list[Container]:
 def parse_pdf_text(pages: Iterable[str]) -> dict[str, list[date]]:
     """Return the dates of every service in the text of the schedule PDF.
 
-    The PDF has a page per service, with the service number and its dates.
+    The PDF lists the services one after the other, on the same page or not:
+    the number of the service, and then its dates.
     """
     schedule: dict[str, set[date]] = {}
     current: str | None = None
-    for page in pages:
-        ids = set(_SERVICE_ID.findall(page))
-        if len(ids) > 1:
-            # Without a page per service the dates can't be told apart.
-            current = None
-            continue
-        if ids:
-            current = ids.pop()
-        if current is None:
-            continue
-        for day, month, year in _PDF_DATE.findall(page):
+    for match in _PDF_PART.finditer("\n".join(pages)):
+        if match["service"]:
+            current = match["service"]
+        elif current is not None:
             try:
-                found = date(int(year), MONTHS[month.lower()], int(day))
+                found = date(
+                    int(match["year"]),
+                    MONTHS[match["month"].lower()],
+                    int(match["day"]),
+                )
             except ValueError:
                 continue
             schedule.setdefault(current, set()).add(found)
@@ -270,6 +277,44 @@ def merge_schedule(
     return merged
 
 
+def add_preliminary(containers: list[Container], today: date) -> list[Container]:
+    """Return the containers with the pickups Vivab has not published yet.
+
+    They follow from the frequency, like "Fredag jämn vecka", and start after
+    the last date from Vivab. Only bins that are emptied all year get them. A
+    holiday can still move them, so they are marked as preliminary.
+    """
+    result: list[Container] = []
+    for container in containers:
+        match = _FREQUENCY.fullmatch(container.frequency or "")
+        weekly = match is not None and match["weeks"].lower() == "varje"
+        if (
+            match is None
+            or not container.pickups
+            or container.pickups[-1].is_window
+            or container.per_year != (52 if weekly else 26)
+        ):
+            result.append(container)
+            continue
+        last = container.pickups[-1].start
+        weekday = WEEKDAYS.index(match["weekday"].lower())
+        day = last + timedelta(days=(weekday - last.weekday()) % 7)
+        extra: list[Pickup] = []
+        while day <= today + PROJECTION:
+            even = day.isocalendar().week % 2 == 0
+            if day - last > HOLIDAY_SHIFT and (
+                weekly or even == (match["weeks"].lower() == "jämn")
+            ):
+                extra.append(
+                    replace(
+                        _pickup(day, day + timedelta(days=1), None), preliminary=True
+                    )
+                )
+            day += timedelta(days=7)
+        result.append(replace(container, pickups=(*container.pickups, *extra)))
+    return result
+
+
 def keep_todays_pickups(
     old: dict[str, Container], new: dict[str, Container], today: date
 ) -> dict[str, Container]:
@@ -283,7 +328,9 @@ def keep_todays_pickups(
         before = old.get(container_id)
         if before is None or any(p.start <= today for p in container.pickups):
             continue
-        kept = tuple(p for p in before.pickups if p.start == today)
+        kept = tuple(
+            p for p in before.pickups if p.start == today and not p.preliminary
+        )
         if kept:
             result[container_id] = replace(
                 container, pickups=(*kept, *container.pickups)

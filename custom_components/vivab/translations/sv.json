@@ -196,7 +196,8 @@
         "extra": "extra tömning",
         "delivery": "nytt kärl levereras",
         "takeback": "gammalt kärl hämtas",
-        "other": "annat uppdrag"
+        "other": "annat uppdrag",
+        "preliminary": "preliminärt"
       }
     }
   },

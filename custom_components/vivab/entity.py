@@ -90,6 +90,9 @@ class VivabTexts:
     def summary(self, container: Container, pickup: Pickup) -> str:
         """Return the title of a pickup in the calendar."""
         name = self.waste(container)
+        if pickup.preliminary:
+            key = f"component.{DOMAIN}.selector.event_kind.options.preliminary"
+            return f"{name} ({self._selector.get(key) or 'preliminary'})"
         if (kind := self.event_kind(pickup)) is None:
             return name
         return f"{name} – {kind}"
@@ -106,4 +109,6 @@ def pickup_attributes(pickup: Pickup) -> dict[str, Any]:
         item["job"] = pickup.job
     if pickup.extra:
         item["extra"] = True
+    if pickup.preliminary:
+        item["preliminary"] = True
     return item

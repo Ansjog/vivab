@@ -9,7 +9,7 @@
  * vivab-bin-card  One container, for a sections dashboard.
  */
 
-const CARD_VERSION = "1.0.3";
+const CARD_VERSION = "1.1.0";
 
 // While it starts, the Home Assistant frontend replaces window.customElements
 // and HTMLElement with a polyfill for scoped registries. This file often runs
@@ -47,6 +47,7 @@ const CARD_STRINGS = {
     delivery: "New bin delivered",
     takeback: "Old bin collected",
     extra: "Extra emptying",
+    preliminary: "preliminary",
     other: "Other job",
     noDevice:
       "No address from Vivab was found. Add the integration under Settings \u2192 Devices & services first.",
@@ -96,6 +97,7 @@ const CARD_STRINGS = {
     delivery: "Nytt k\u00e4rl levereras",
     takeback: "Gammalt k\u00e4rl h\u00e4mtas",
     extra: "Extra t\u00f6mning",
+    preliminary: "prelimin\u00e4rt",
     other: "Annat uppdrag",
     noDevice:
       "Hittade ingen adress fr\u00e5n Vivab. L\u00e4gg f\u00f6rst till integrationen under Inst\u00e4llningar \u2192 Enheter och tj\u00e4nster.",
@@ -370,6 +372,7 @@ function nextDateText(view, today, strings, locale) {
 
 function jobText(pickup, strings) {
   if (pickup.extra) return strings.extra;
+  if (pickup.preliminary) return strings.preliminary;
   if (pickup.kind && pickup.kind !== "emptying") return strings[pickup.kind] || strings.other;
   return "";
 }

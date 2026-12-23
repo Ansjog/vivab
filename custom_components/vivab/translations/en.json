@@ -196,7 +196,8 @@
         "extra": "extra emptying",
         "delivery": "new bin delivered",
         "takeback": "old bin collected",
-        "other": "other job"
+        "other": "other job",
+        "preliminary": "preliminary"
       }
     }
   },
