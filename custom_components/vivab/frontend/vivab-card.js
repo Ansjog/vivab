@@ -9,7 +9,7 @@
  * vivab-bin-card  One container, for a sections dashboard.
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.0.1";
 
 // While it starts, the Home Assistant frontend replaces window.customElements
 // and HTMLElement with a polyfill for scoped registries. This file often runs
