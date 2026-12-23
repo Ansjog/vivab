@@ -8,7 +8,7 @@ from typing import Final
 
 DOMAIN: Final = "vivab"
 # Same as in manifest.json and the card.
-VERSION: Final = "1.0.2"
+VERSION: Final = "1.0.3"
 LOGGER = logging.getLogger(__package__)
 
 SCHEDULE_URL: Final = (

@@ -16,13 +16,13 @@ CENTER_X, CENTER_Y = 64, 67
 STEP = 56
 
 PICTURES = {
-    "notis-mat-rest": ["bin-green", "bin-brown"],
-    "notis-rest": ["bin-green"],
-    "notis-mat": ["bin-brown"],
-    "notis-fyrfack-1": ["four-compartment-1"],
-    "notis-fyrfack-2": ["four-compartment-2"],
-    "notis-fyrfack-1-2": ["four-compartment-1", "four-compartment-2"],
-    "notis-slam": ["septic-tank"],
+    "karl-mat-rest": ["bin-green", "bin-brown"],
+    "karl-rest": ["bin-green"],
+    "karl-mat": ["bin-brown"],
+    "karl-fyrfack-1": ["four-compartment-1"],
+    "karl-fyrfack-2": ["four-compartment-2"],
+    "karl-fyrfack-1-2": ["four-compartment-1", "four-compartment-2"],
+    "karl-slam": ["septic-tank"],
 }
 
 
